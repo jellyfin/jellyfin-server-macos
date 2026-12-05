@@ -22,7 +22,7 @@ class PreferencesViewController: NSViewController {
 
         if let address = getLocalNetworkAddress() {
             let (port, _, subPath) = getJellyfinNetworkConfig()
-            addressLabel.stringValue = "\(address):\(port)\(subPath)"
+            addressLabel.stringValue = "Server address: \(address):\(port)\(subPath)"
         } else {
             addressLabel.stringValue = ""
         }
