@@ -95,6 +95,31 @@ func getJellyfinNetworkConfig() -> (port: String, proto: String, subPath:String)
     }
 }
 
+func getLocalNetworkAddress() -> String? {
+    var interfaces: UnsafeMutablePointer<ifaddrs>?
+    guard getifaddrs(&interfaces) == 0, let firstInterface = interfaces else {
+        return nil
+    }
+    defer { freeifaddrs(interfaces) }
+
+    for interface in sequence(first: firstInterface, next: { $0.pointee.ifa_next }) {
+        let flags = Int32(interface.pointee.ifa_flags)
+        guard let address = interface.pointee.ifa_addr,
+              address.pointee.sa_family == UInt8(AF_INET),
+              (flags & (IFF_UP | IFF_RUNNING | IFF_LOOPBACK)) == (IFF_UP | IFF_RUNNING)
+        else {
+            continue
+        }
+
+        var host = [CChar](repeating: 0, count: Int(NI_MAXHOST))
+        if getnameinfo(address, socklen_t(address.pointee.sa_len), &host, socklen_t(host.count), nil, 0, NI_NUMERICHOST) == 0 {
+            return String(cString: host)
+        }
+    }
+
+    return nil
+}
+
 func isNativeClientInstalled() -> Bool {
     return nativePlayerURL != nil
 }
