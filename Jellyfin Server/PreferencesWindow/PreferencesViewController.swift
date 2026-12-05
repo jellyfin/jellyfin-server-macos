@@ -10,6 +10,7 @@ import AppKit
 
 class PreferencesViewController: NSViewController {
     @IBOutlet var versionLabel: NSTextField!
+    @IBOutlet var addressLabel: NSTextField!
     @objc dynamic var launchAtLogin = LanchAtLoginHelper.kvo
     @IBOutlet var copyrightLabel: NSTextField!
 
@@ -18,6 +19,13 @@ class PreferencesViewController: NSViewController {
 
         let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
         versionLabel.stringValue = "Version \(appVersion ?? "0.0.1")"
+
+        if let address = getLocalNetworkAddress() {
+            let (port, _, subPath) = getJellyfinNetworkConfig()
+            addressLabel.stringValue = "Server address: \(address):\(port)\(subPath)"
+        } else {
+            addressLabel.stringValue = ""
+        }
 
         let copyright = Bundle.main.infoDictionary?["NSHumanReadableCopyright"] as? String
         copyrightLabel.stringValue = copyright ?? ""
