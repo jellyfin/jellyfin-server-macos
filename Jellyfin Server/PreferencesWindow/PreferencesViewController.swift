@@ -21,8 +21,8 @@ class PreferencesViewController: NSViewController {
         versionLabel.stringValue = "Version \(appVersion ?? "0.0.1")"
 
         if let address = getLocalNetworkAddress() {
-            let (port, proto, subPath) = getJellyfinNetworkConfig()
-            addressLabel.stringValue = "\(proto)://\(address):\(port)\(subPath)"
+            let (port, _, subPath) = getJellyfinNetworkConfig()
+            addressLabel.stringValue = "\(address):\(port)\(subPath)"
         } else {
             addressLabel.stringValue = ""
         }
