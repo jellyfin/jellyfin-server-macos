@@ -17,8 +17,17 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_: Notification) {
         if !isRunningFromApplicationFolder() {
-            present(alert: "Jellyfin Server is not running from the Applications folder. Exiting...")
+            present(alert: "Jellyfin Server is not running from the Applications folder. Move it to Applications and open it from there.")
+            return
         }
+
+        if isAnotherInstanceRunning() {
+            // The server is already running: opening the app again just opens the web UI.
+            ActionManager.launchWebUI()
+            NSApp.terminate(self)
+            return
+        }
+
         statusItem.button?.image = NSImage(named: "StatusBarButtonImage")
         LanchAtLoginHelper.migrateIfNeeded()
 
@@ -27,6 +36,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_: Notification) {
+        guard jellyfinProcess.isRunning else { return }
+        jellyfinProcess.terminationHandler = nil
         jellyfinProcess.terminate()
         jellyfinProcess.waitUntilExit()
     }
@@ -53,6 +64,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             jellyfinProcess.arguments?.append(localShareJellyfinFolder.path)
         } else {
             jellyfinProcess.arguments?.append(applicationSupportJellyfinFolder.path)
+        }
+
+        jellyfinProcess.terminationHandler = { [weak self] process in
+            DispatchQueue.main.async {
+                self?.present(alert: "Jellyfin Server stopped unexpectedly (exit code \(process.terminationStatus)). Check the logs for details.")
+            }
         }
 
         do {

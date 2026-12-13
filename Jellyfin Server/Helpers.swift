@@ -15,6 +15,13 @@ func isRunningFromApplicationFolder() -> Bool {
     return bundlePath.hasPrefix(applicationsPath)
 }
 
+func isAnotherInstanceRunning() -> Bool {
+    guard let identifier = Bundle.main.bundleIdentifier else { return false }
+    let currentPid = ProcessInfo.processInfo.processIdentifier
+    return NSRunningApplication.runningApplications(withBundleIdentifier: identifier)
+        .contains { $0.processIdentifier != currentPid }
+}
+
 func getLaunchAgentPlist() -> String {
     let identifier = Bundle.main.bundleIdentifier ?? "Jellyfin.Server"
     let path = Bundle.main.path(forAuxiliaryExecutable: "Jellyfin Server") ?? "/Applications/Jellyfin.app/Contents/MacOS/Jellyfin Server"
